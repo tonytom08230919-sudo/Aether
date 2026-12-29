@@ -1,0 +1,32 @@
+.tools/
+.cache/
+dist/
+artifacts/
+.godot/
+bin/
+obj/
+.vs/
+*.user
+*.log
+*.tmp
+__pycache__/
+.DS_Store
+
+# Local experiments and credentials
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+*.aether
+!/checks/fixtures/*.aether
+
+# Local development journals and superseded handoffs
+/docs/*开发进度.md
+/docs/第一阶段交接.md
+/docs/第二阶段交接.md
+/docs/第三阶段交接.md
+/docs/第四阶段交接.md
+/docs/第五阶段交接.md

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>轨道作品集 · Aether</title>
+<style>
+:root{--c:#f2c88e;--text:#ebeff4;--muted:#9ba9b6;--line:#ffffff21}*{box-sizing:border-box}body{margin:0;background:#060a11;color:var(--text);font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1820px;margin:auto;padding:0 clamp(16px,4vw,78px) 32px}header,nav,.top,.switch,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:84px;border-bottom:1px solid var(--line)}b{letter-spacing:.36em;font-size:17px}small,.meta,.number,kbd{font:12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--muted)}button,a{border-radius:6px;background:none;color:inherit;text-decoration:none;cursor:pointer;border:1px solid var(--line);font:inherit;padding:7px 16px;transition:color .16s,background .16s}button:hover,a:hover,button[aria-pressed=true]{background:#ffffff0c;color:var(--c);border-color:var(--c)}:focus-visible{outline:2px solid var(--c);outline-offset:4px}.gallery{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,23%);gap:clamp(24px,4vw,86px);align-items:center;margin:38px 0}figure{margin:0;width:100%;height:clamp(360px,61vh,920px);position:relative;display:flex;justify-content:center;align-items:center;background:#03060b}figure img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}figure:fullscreen{height:100%;background:#000}figure:fullscreen img{cursor:zoom-out}h1{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;font-weight:400;font-size:clamp(39px,3.4vw,64px);line-height:1.18;margin:18px 0 8px;letter-spacing:.09em}.number,h2{color:var(--c)}h2{font-weight:400;font-size:14px;margin:0;letter-spacing:.04em}p{margin:18px 0;color:#c4ccd4;text-align:justify}#hint{color:var(--muted);font-size:14px;min-height:3.4em}.meta{border-block:1px solid var(--line);padding:13px 0;display:flex;flex-wrap:wrap;justify-content:space-between;margin:20px 0}.switch button{flex:1;padding:7px 2px;font-size:14px}.tools{margin-top:14px}.tools a:first-child{background:var(--c);color:#0f131a;flex:1;text-align:center}.tools button{padding:8px 13px;font-size:14px}nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}nav button{padding:5px;border:1px solid transparent;text-align:left;overflow:hidden}nav img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}nav span{display:block;font-size:14px;margin:7px 6px 2px}footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px;margin-top:22px;flex-wrap:wrap}kbd{color:var(--text)}.arrows{display:flex;gap:6px}.arrows button{font:18px/1 monospace;width:38px;padding:6px 0}
+@media(max-width:960px){header{height:64px}.gallery{margin:20px 0;grid-template-columns:1fr;gap:18px}figure{height:auto;aspect-ratio:16/9}figure.tall{height:54vh;aspect-ratio:auto}figure.wide{aspect-ratio:21/9}nav{gap:8px}p,.meta{margin:14px 0}#hint{min-height:0}.meta{padding:9px 0}.gallery aside{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.top,h1,h2,.meta{grid-column:1/-1}.tools{margin-top:0}.switch button{height:100%}}
+@media(max-width:660px){body{font-size:14px}.gallery aside{display:block}header small{font-size:11px;letter-spacing:0}b{font-size:14px}.top{margin-bottom:9px}h1{font-size:34px;margin-top:12px}.tools{margin-top:10px}nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}nav span{font-size:12px;margin-left:2px}.meta{font-size:11px}button,a{padding:9px 10px}.switch button{padding:10px 0}}
+</style>
+<main>
+<header><b>AETHER</b><small>轨道作品集　/　06 幅作品</small></header>
+<section class="gallery">
+<figure id="frame"><img id="image" alt="作品预览" tabindex="0" role="button" aria-label="切换全屏"></figure>
+<aside>
+<div class="top"><span class="number" id="num"></span><div class="arrows"><button id="prev" aria-label="上一幅">←</button><button id="next" aria-label="下一幅">→</button></div></div>
+<h1 id="title" aria-live="polite"></h1><h2 id="topic"></h2>
+<p id="note"></p><p id="hint"></p>
+<div class="meta"><span id="time"></span><span id="steps"></span><span id="size"></span></div>
+<div class="switch" aria-label="选择画幅"><button data-format="large">桌面</button><button data-format="portrait">手机</button><button data-format="panorama">超宽</button></div>
+<div class="tools"><a id="open" target="_blank" rel="noopener">打开原图 ↗</a><button id="fill">全屏</button></div>
+</aside></section><nav aria-label="切换作品" id="plates"></nav>
+<footer><span>在 Aether 中按 <kbd>F3</kbd> 打开同名作品，选择从起点观察或继续创作。</span><span><kbd>← →</kbd> 切换作品　·　右键或长按大图另存</span></footer>
+</main>
+<script>
+const data=/*CATALOG*/, $=id=>document.getElementById(id),set=(id,text)=>$(id).textContent=text;
+const palette=['#f3bf88','#8ee8de','#f1b2dd','#95d6ff','#f0be89','#efc4a7'];
+let index=0,aspect='large';
+const formats=Array.from(document.querySelectorAll('[data-format]'));
+for(const [i,card] of data.entries()){
+ const b=document.createElement('button'),img=new Image(),caption=document.createElement('span');
+ img.src=card.files.large.path;img.alt='';img.decoding='async';caption.textContent=card.meta.Title;
+ b.append(img,caption);b.onclick=()=>show(i);$('plates').append(b)
+}
+function show(n,a=aspect){
+ index=(n+data.length)%data.length;aspect=a;
+ const card=data[index],m=card.meta,p=card.files[a];
+ document.documentElement.style.setProperty('--c',palette[index]);
+ $('image').src=p.path;$('image').alt=m.Title+'　'+p.title;$('frame').className=a==='portrait'?'tall':a==='panorama'?'wide':'';
+ set('title',m.Title);set('num',(index+1).toString().padStart(2,'0')+'   /   06');set('topic',m.Physics);
+ set('note',card.text);set('hint',card.hint);set('time','t = '+m.Time.toFixed(4)+' T');set('steps',m.Steps.toLocaleString('zh-CN')+' 步');set('size',p.width+' × '+p.height);
+ $('open').href=p.path;$('open').title=p.path;set('open','原图  ·  '+(p.size/1048576).toFixed(1)+' MiB ↗');
+ Array.from($('plates').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ formats.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.format===a)))
+}
+formats.forEach(b=>b.onclick=()=>show(index,b.dataset.format));$('next').onclick=()=>show(index+1);$('prev').onclick=()=>show(index-1);
+$('fill').onclick=$('image').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('frame').requestFullscreen()}catch{$('open').click()}};
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1);if((e.key==='Enter'||e.key===' ')&&e.target===$('image')){e.preventDefault();$('image').click()}});
+show(0)
+</script></html>

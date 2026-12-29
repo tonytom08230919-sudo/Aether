@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Aether 0.3.0 · 多体与历史验收</title>
+<style>
+:root{color-scheme:dark;--bg:#070f1a;--panel:#0d1929;--line:#24344b;--dim:#a2b5cb;--text:#ecf3fd;--mint:#76ead2;--sky:#8bc9ff;--red:#ffad7b;--gold:#f6d095}
+*{box-sizing:border-box}body{background:radial-gradient(800px 520px at 70% 0,#102440 0,transparent 100%),var(--bg);color:var(--text);margin:0;font:16px/1.78 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;letter-spacing:.01em}body,button,select{font-variant-numeric:tabular-nums}
+main,nav,footer{width:min(1140px,92%);margin:auto}body>header{border-bottom:1px solid var(--line);background:#081321e6}nav,.flex,.tools,.plotControls,.lead,.shotList{display:flex;align-items:center;flex-wrap:wrap;gap:12px}nav{min-height:70px;gap:24px}a{color:var(--dim);font-size:14px;text-decoration:none}a:hover{color:var(--mint)}
+nav strong{display:flex;gap:10px;align-items:center;letter-spacing:.22em;margin-right:auto}nav em{font:12px Consolas,monospace;color:var(--mint);letter-spacing:0}nav svg{width:39px}
+section{margin:58px 0;scroll-margin-top:24px}section+section{padding-top:42px;border-top:1px solid var(--line)}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.35;font-weight:650}h1{font-size:clamp(30px,4.2vw,50px);letter-spacing:.015em;margin:9px 0 14px}h2{font-size:clamp(24px,3vw,32px);margin:7px 0 15px}h3{font-size:19px}
+.sub{font-size:13px;letter-spacing:.18em;color:var(--mint);font-weight:650}.lead{gap:8px 18px;margin-bottom:25px;justify-content:space-between}.lead p{color:#bdcfe1;font-size:16px;max-width:780px}
+.status{font-size:13px;border:1px solid #8f784f8a;border-radius:8px;padding:6px 13px;color:var(--gold);background:#4539223b;white-space:nowrap}
+.value,.stats strong,output,.number{font-family:Consolas,"SFMono-Regular",monospace}.value,.pass{color:var(--mint)}.warn{color:var(--gold)}
+p{color:var(--dim);max-width:930px}b,.strong{color:var(--text);font-weight:600}.hint,figcaption{font-size:14px;color:var(--dim);margin-top:13px}figure{margin:0}
+.experiment,.card,.gallery,.performance{border-radius:20px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.scene{min-width:0;background:linear-gradient(155deg,#0c1b2c,#070d1a)}.scene .flex{padding:19px 25px 0;justify-content:space-between;gap:5px}.scene small{font-size:13px;color:var(--dim)}
+.scene h3{font-size:17px}.scene .state{font-size:14px;color:var(--gold)}.scene+.scene .state{color:var(--mint)}.scene canvas{display:block;width:100%;aspect-ratio:1.78}
+.legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:20px;font-size:13px;color:var(--dim);padding:11px 8px;border-top:1px solid var(--line)}.legend i{display:inline-block;border-radius:100%;width:9px;height:9px;margin-right:7px}
+.tools{padding:20px 24px 22px;gap:14px 16px;border-top:1px solid var(--line)}button,select{font:inherit;font-size:14px;color:var(--text);background:#142439;cursor:pointer;border:1px solid #30435d;padding:8px 14px;border-radius:9px;line-height:1.5}button[aria-pressed=true],button:hover,select:hover{color:var(--mint);border-color:#397c7b;background:#13373d}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button.primary{background:var(--mint);color:#052823;font-weight:700;min-width:95px;border:0}button.primary:hover{background:#a6f8e8}
+input[type=range]{min-width:90px;flex:1;accent-color:var(--mint);cursor:pointer;min-height:24px}
+#clock{min-width:214px;text-align:right;color:var(--mint);font-size:15px}.jumps{width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jumps button{padding:6px 11px;font-size:13px}.story{margin-left:auto;color:var(--dim);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0}.stats div{border-left:2px solid #285063;padding:2px 20px}.stats span{font-size:14px;color:var(--dim);display:block}.stats strong{display:block;font-size:clamp(24px,3vw,32px);font-weight:500;line-height:1.4}
+.gallery{display:grid;grid-template-columns:195px minmax(0,1fr);padding:12px;gap:14px}.shotList{flex-direction:column;align-items:stretch;gap:5px;flex-wrap:nowrap;max-height:557px;overflow:auto;padding-right:7px;scrollbar-width:thin;scrollbar-color:#385470 var(--panel)}
+.shotList button{background:transparent;text-align:left;border-color:transparent;flex-shrink:0;font-size:14px;padding:8px 10px}.shotList button:hover,.shotList button[aria-pressed=true]{color:var(--mint);background:#16383e}
+.shotList span{margin-right:13px;color:#87a7bb;font:12px Consolas,monospace}
+.gallery img{width:100%;display:block;border-radius:11px;cursor:zoom-in;background:#060c16;object-fit:contain;aspect-ratio:1600/940}.gallery figcaption{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:50px;padding:0 5px}.gallery figcaption p{flex:1}.gallery figcaption button{font-size:18px;line-height:1;padding:8px 12px}.gallery figure{min-width:0}
+dialog{width:min(98vw,1900px);max-width:100vw;padding:9px;border:1px solid var(--line);border-radius:12px;background:#0b1524}dialog::backdrop{background:#030711ed}dialog img{display:block;margin:auto;max-width:100%;max-height:81vh;border-radius:8px;cursor:zoom-out}dialog .flex{justify-content:space-between;padding:10px 5px 0}
+.duo{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:start;gap:20px;margin:24px 0}.card{padding:25px}.card h3{margin-bottom:14px}.card p{font-size:15px}.card p+p{margin-top:13px}
+.table{overflow:auto;width:100%;scrollbar-width:thin;margin:16px 0 10px}table{width:100%;border-collapse:collapse;text-align:right;font:14px/1.6 Consolas,"SFMono-Regular",monospace;white-space:nowrap}th,td{padding:10px 11px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:500}thead th{font:13px "Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--dim)}tbody th{color:var(--sky)}td:last-child,th:last-child{padding-right:0}.performance{margin:24px 0 15px;padding:22px 24px}.plotControls{justify-content:space-between;margin-bottom:20px}.plotControls output{color:var(--mint);font-size:14px}.performance canvas{height:224px;display:block;width:100%;touch-action:pan-y;cursor:crosshair}.performance input{width:100%;margin:5px 0 0}.proof{color:var(--mint);font:14px/1.7 Consolas,monospace;overflow-wrap:anywhere;margin-top:10px}
+details{padding:12px 0;border-top:1px solid var(--line);margin-top:22px}summary{color:var(--sky);cursor:pointer}footer{padding:24px 0 40px;margin-top:25px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+@media(max-width:910px){nav{padding:14px 0;gap:12px}nav strong{width:100%}.duo{grid-template-columns:1fr}.scene canvas{aspect-ratio:1.35}.story{width:100%;margin:0}.gallery{grid-template-columns:1fr}.shotList{flex-direction:row;overflow-x:auto;padding:0 0 8px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:2px 12px}.stats span{font-size:13px}}
+@media(max-width:620px){section{margin:34px 0}section+section{padding-top:30px}.pair{grid-template-columns:1fr}.scene .flex{padding:13px 15px 0}.scene canvas{aspect-ratio:2.05}.scene h3{font-size:15px}.legend{gap:11px;font-size:12px}.card,.performance{padding:16px}.card h3{font-size:17px}th,td{padding:8px}.tools{padding:14px;gap:8px}.tools button{font-size:13px}.jumps button{font-size:12px;padding:6px 8px}#clock{width:100%;text-align:left}.stats{gap:16px 8px}.gallery{padding:8px}.gallery figcaption{flex-wrap:wrap}.gallery figcaption p{flex:auto;width:100%}p,.lead p{font-size:15px}.performance canvas{height:180px}.gallery figcaption p{font-size:14px}.shotList button{padding:7px 10px}nav a{font-size:13px}}
+.shotList button:not([aria-pressed=true]):hover{background:#142439;color:var(--text)}
+.reference{margin-top:22px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
+.lookup{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 24px;border-bottom:1px solid var(--line)}.lookup label{display:flex;align-items:center;gap:9px;font-size:14px;min-width:0}.lookup label:nth-child(2){flex:1}
+.lookup select,.lookup input{height:42px;min-width:0;font:inherit;line-height:1.3;border-radius:10px;border:1px solid #35506d;padding:8px 12px;background:#0a1423;color:var(--text)}.lookup input{flex:1}.lookup input::placeholder{color:#89a1bb}
+.terms{display:grid;grid-template-columns:minmax(260px,.86fr) minmax(0,2fr);min-height:334px}
+#terms{display:flex;flex-direction:column;gap:5px;max-height:338px;overflow:auto;padding:14px 18px;border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#385470 var(--panel)}
+#terms button{text-align:left;flex-shrink:0;min-height:41px;font-size:15px}#terms button[aria-pressed=false]{background:transparent;border-color:transparent}#terms button[aria-pressed=false]:hover{background:#172940;color:var(--text)}
+#termInfo{padding:26px 34px;min-width:0}#termInfo .flex{gap:7px 16px;justify-content:space-between;margin:5px 0 16px}#termInfo h3{font-size:23px}#termInfo p{color:#c2d1e5}#termTopic{font-size:13px;color:var(--sky)}#termUnit{color:var(--gold);font-size:15px}
+.advice{background:#10283a;padding:14px 20px;border-radius:12px;margin-top:22px}.advice b{font-size:14px;color:var(--mint)}.advice p{margin-top:4px;font-size:15px}#hits{font-size:14px;color:var(--dim)}#none{margin:22px;align-self:center}
+@media(max-width:770px){
+  h1,h2{text-wrap:balance}#slowCount{flex-basis:100%}#outliers{gap:8px}#outliers button{padding:7px 10px}
+  #terms{scroll-snap-type:x proximity}#terms button{scroll-snap-align:start}
+  .lookup{padding:15px;gap:10px}.lookup label:nth-child(2){order:3;flex:auto;width:100%}.terms{grid-template-columns:minmax(0,1fr)}
+  #terms{flex-direction:row;overflow-x:auto;max-height:110px;padding:10px 13px;border-right:0;border-bottom:1px solid var(--line)}
+  #terms button{font-size:14px;padding:7px 10px}#termInfo{padding:18px}#termInfo h3{font-size:20px}.advice{padding:10px 15px}#hits{margin-left:auto}#none{margin:16px}
+}
+@media(max-width:385px){
+  h1{font-size:8.7vw}h2{font-size:6.35vw}#hits{font-size:12px}
+  .stats strong{font-size:20px}.stats div{padding:2px 9px}.lookup label{gap:5px}.lookup select{padding:7px}.plotControls button{padding:7px}
+}
+</style>
+</head>
+<body>
+<header id="top"><nav><strong><svg viewBox="0 0 42 36" aria-hidden="true"><path d="M7 31 21 4l14 27" stroke="#ecf3fd" fill="none" stroke-width="3.5"/><path d="M5 32C-6 26 46 6 37 19" fill="none" stroke="#76ead2" stroke-width="3"/><circle cx="34" cy="7" r="2.7" fill="#76ead2"/></svg>AETHER <em>v0.3.0</em></strong>
+<a href="#fork">双时间线</a><a href="#gallery">界面</a><a href="#manual">参数手册</a><a href="#science">数值</a><a href="#perf">性能</a><a href="#devices">交付</a></nav></header>
+<main>
+<section id="fork">
+<div class="sub">第三阶段　/　多体与历史</div>
+<h1>改一次速度，两种相遇</h1>
+<div class="lead"><p>在第 287 步，将赤砂的 vX 从 $before 改为 −0.95 L/T。拖动下方时间轴，观察两条轨道如何分开，再看第 647 步发生了什么。</p><span class="status">Mac 实机验收保留</span></div>
+<div class="experiment">
+<div class="pair">
+<div class="scene"><div class="flex"><h3>原轨道　<small>合并</small></h3><span class="state" id="leftState"></span></div><canvas id="original" role="img" aria-label="原始三体模拟轨迹，蓝屿和赤砂合并"></canvas></div>
+<div class="scene"><div class="flex"><h3>改道分支　<small>擦肩而过</small></h3><span class="state" id="rightState"></span></div><canvas id="diverted" role="img" aria-label="只改横向速度，三颗天体保持独立"></canvas></div>
+</div>
+<div class="legend"><span><i style="background:#ffd395"></i>曦光</span><span><i style="background:#6ac5ff"></i>蓝屿</span><span><i style="background:#ff986c"></i>赤砂</span><span><i style="background:#8df2d6"></i>合并体</span></div>
+<div class="tools">
+<button type="button" class="primary" id="play">播放</button><input id="seek" type="range" min="0" value="0" aria-label="两条路线的共同计算步">
+<output id="clock" for="seek"></output>
+<div class="jumps"><button data-step="0">起点</button><button data-step="287">调速</button><button data-step="646">接触前</button><button data-step="647">接触后</button><button data-step="1280">终点</button><span class="story" id="story"></span></div>
+</div>
+</div>
+<p class="hint">轨迹由独立 Python 程序重算，按共同轨道平面等比例绘制。每 4 步取样，另保留第 287、646、647 步。竖直方向是轨道平面内的横轴垂线。金色圆圈标出接触时的质心。</p>
+<div class="stats"><div><strong>$checks</strong><span>核心测试通过</span></div><div><strong>$interactions</strong><span>界面检查通过（含复测）</span></div><div><strong>$gap L</strong><span>改道后两行星最小表面间距</span></div><div><strong>$worst ms</strong><span>三轮中最高 P95 帧间隔</span></div></div>
+</section>
+<section id="gallery">
+<div class="sub">01　/　操作体验</div><h2>从第一条轨道到第一次回溯</h2>
+<div class="lead"><p>截图来自 Windows 发行程序。切换项目可查看不同操作，点击图片可放大。新手只需按提示放置天体，更多参数按用途展开。</p></div>
+<div class="gallery"><div class="shotList" id="choices" aria-label="截图列表"></div>
+<figure><img id="photo" alt="" tabindex="0" role="button" aria-haspopup="dialog"><figcaption><p id="caption" aria-live="polite"></p><button id="prev" aria-label="上一张">‹</button><button id="next" aria-label="下一张">›</button></figcaption></figure>
+</div>
+<dialog id="zoom"><img id="large" alt=""><div class="flex"><span id="largeTitle"></span><button id="close">关闭　Esc</button></div></dialog>
+</section>
+<section id="manual">
+<div class="sub">随手查阅　/　七个主题</div><h2>先看懂一个参数，再动手调整</h2>
+<p>第一次搭轨道可以先看「建议圆轨道速度」，想改变相遇结果可搜索「vX」。这里与应用内的 F1 手册共用 57 条说明。L、M、T 分别表示实验中的长度、质量和时间单位。</p>
+<div class="reference">
+<div class="lookup">
+<label>分类<select id="topic" aria-label="选择参数分类"></select></label>
+<label>全局搜索<input type="search" id="query" maxlength="50" placeholder="名称、符号或单位" autocomplete="off"></label>
+<span id="hits" role="status"></span>
+</div>
+<div class="terms">
+<div id="terms" aria-label="选择一个参数"></div>
+<div id="termInfo" aria-live="polite"><div id="termTopic"></div>
+<div class="flex"><h3 id="termName"></h3><span id="termUnit"></span></div>
+<p id="meaning"></p><div class="advice"><b>试一试</b><p id="tryIt"></p></div>
+</div>
+<p id="none" hidden>没有找到对应条目。请试试更短的词，或清空搜索查看分类。</p>
+</div></div>
+</section>
+<section id="science">
+<div class="sub">02　/　数值复核</div><h2>重演能否一致，误差有多大</h2>
+<div class="duo">
+<article class="card"><h3>从存档重新出发</h3>
+<p>新进程重开界面保存的工程，先将改道分支单步推进，确认原轨道停留在第 1280 步。回到第 646 步后再走一步，合并发生在 <b>$impact T</b>。重演至第 1280 步，全部天体状态、随机种子和事件记录完全一致。</p>
+<p>另一份标准库脚本独立计算三体引力，在每个漂移段用间距二分定位接触。它核对了两条线共 <b>$reviewed 个状态</b>，最大位置矢量差为 <b>$residual L</b>，也核对了碰前速度、合并质量、体积、动量和包含自转的角动量。</p>
+<p>合并与非弹性碰撞会改变平动动能。破碎采用带种子的六球模型，未模拟材料强度、断裂阈值或热量转移。捕获、逃逸是相对二体能量与距离的观测提示。</p></article>
+<article class="card"><h3>用连续轨道检查步长误差</h3>
+<p>独立 DOP853 参考解在球面接触处重启，得到 <b>$reference T</b>。调速时刻与终点固定，误差分别以 T、L 表示。两列位置误差均取该路线终点所有天体中的最大值。</p>
+<div class="table"><table><thead><tr><th>步长</th><th>接触时差</th><th>原线位置差</th><th>改道位置差</th></tr></thead><tbody>$errors</tbody></table></div>
+<p class="hint">本例减小步长后误差下降。接触会改变动力学方程，不能据此为其他多体系统承诺同样的误差。</p></article>
+</div>
+<div class="card"><h3>如果碰撞恰好发生在两步之间</h3>
+<p>在无引力环境中，从已知接触位置和方向倒推起点。用发行版计算核心复测平面与空间中的弹性碰撞、非弹性碰撞、合并和破碎，共 <b>$cases 组</b>。最大接触时差为 <b>$timeDifference T</b>。另外检查了 180 个步末斜碰角度。恢复系数为零时，切向滑动不会多报一次碰撞。第三颗天体施加冲量后，两颗天体仍可在同一步中再次相撞。</p></div>
+<div class="duo">
+<article class="card"><h3>四宇宙百周期回归</h3><p>按同序号的近心点比较累计进动。步长 1/1024 T，误差限为参考信号的 1%，即 $threshold°。</p>
+<div class="table"><table><thead><tr><th>指数 p</th><th>发行程序</th><th>DOP853</th><th>绝对差</th></tr></thead><tbody>$angles</tbody></table></div></article>
+<article class="card"><h3>区间导出与独立积分</h3><p>逐列比较 $rows 行观测。最后一列是相对位置分量的最大绝对差，单位为 L。碰撞与区间复核共识别 $failures 份异常样本。</p>
+<div class="table"><table><thead><tr><th>数据</th><th>段</th><th>观测行</th><th>近心</th><th>半步</th><th>分量差</th></tr></thead><tbody>$detail</tbody></table></div></article>
+</div>
+</section>
+<section id="perf">
+<div class="sub">03　/　性能复测</div><h2>连续三轮，每轮 60 秒</h2>
+<p>Windows · $hardware · Godot 4.8 .NET · Forward+ / Vulkan。验收时桌面像素 $desktop，缩放 $scale。渲染画布 2560 × 1440，高画质，四组二体，步长 1/1024 T，目标 1.5 T/s。隐藏窗口预热 3 秒，关闭垂直同步，限 120 帧。测量主循环回调间隔，演示录制单独进行。</p>
+<div class="performance">
+<div class="plotControls"><div id="runs" class="flex">$rounds</div><output id="frameValue" for="frames"></output></div>
+<canvas id="trace" role="img" aria-label="帧间隔折线图，虚线为 16.7 毫秒"></canvas>
+<input type="range" id="frames" min="0" value="0" aria-label="查阅单帧间隔">
+<div class="flex" id="outliers"><span class="hint" id="slowCount"></span>
+<button type="button" id="slowPrev">上一个超限帧</button><button type="button" id="slowNext">下一个超限帧</button></div>
+<p class="hint">移动指针或使用滑块查看原始读数。三轮验收合计 $frameCount 帧，$over 帧超过 16.7 ms。验收看各轮 P95 ≤ 16.7 ms，另检查平均推进倍率偏差 ≤ 1%。</p>
+$cluster
+</div>
+<div class="table"><table><thead><tr><th>测量</th><th>帧数</th><th>中位 ms</th><th>P95 ms</th><th>P99 ms</th><th>最慢 ms</th><th>超限帧</th><th>实际 T/s</th><th>峰值 MiB</th></tr></thead><tbody>$stats</tbody></table></div>$earlier
+<details><summary>另查看长轨迹下的分屏与图表</summary><p class="hint">$profile_note</p><div class="table"><table><thead><tr><th>页面</th><th>秒</th><th>中位 ms</th><th>P95 ms</th><th>P99 ms</th><th>最慢 ms</th><th>实际 T/s</th></tr></thead><tbody>$extras</tbody></table></div></details>
+<p class="hint">以上读数只代表本次 Windows 设备和指定场景。没有测量实际显示器呈现延迟，也未覆盖其他显卡或 Mac。</p>
+$prior
+</section>
+<section id="devices"><div class="sub">04　/　交付边界</div><h2>Windows 已验证，Mac 待实机验收</h2>
+<div class="duo"><article class="card"><h3>Windows x64</h3><p>完整解压后运行 Aether.exe。按 F1 开始练习，或按 Ctrl O 打开「相遇与合并 · 双时间线」。旧版 0.1 和 0.2 示例均已重开续算。工程使用新格式，请为旧版本保留原档。</p>
+<p>随包程序核对四组共 20 个续算状态和双时间线的 5 个对照状态。复核数据包另含两份工程、原始测量和独立计算脚本。</p></article>
+<article class="card"><h3>Apple Silicon 待测包</h3><p>两包中的计算核心和样本摘要一致。Windows 上已检查 $binaries 个 ARM64 原生二进制文件、$resources 项资源摘要和可执行权限。应用使用临时签名，未经公证。启动、签名验证、图形、存档续算和性能均待目标设备确认。</p><p>双时间线工程的 SHA-256</p><div class="proof">$sha</div></article></div>
+</section>
+</main>
+<footer class="flex"><span>Aether　/　0.3.0　·　离线验收报告</span><a style="margin-left:auto" href="#top">回到顶部 ↑</a></footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), tracks=$data, shots=$photos, traces=$frameData;
+const seek=el('seek'), clock=el('clock'), play=el('play'), choices=el('choices');
+const colors=['','#ffd395','#6ac5ff','#ff986c','#8df2d6'];
+const angle=.24, hit=tracks.findIndex(row=>row[0]===647);
+const tan=Math.sin(angle), cos=Math.cos(angle);
+const cm=[0,...$center,0];
+let running=false, epoch=0, current=0, galleryIndex=0, round=0;
+function contextFor(canvas){
+  const w=canvas.clientWidth,h=canvas.clientHeight,k=Math.min(devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*k)||canvas.height!==Math.round(h*k)){
+    canvas.width=Math.round(w*k); canvas.height=Math.round(h*k);
+  }
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(k,0,0,k,0,0); ctx.clearRect(0,0,w,h);
+  return [ctx,w,h];
+}
+function circle(c,x,y,r,col){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill();
+}
+function renderPath(canvas,line){
+  const [ctx,w,h]=contextFor(canvas), scale=Math.min((w-32)/1.7,(h-12)/1.57);
+  const pos=b=>[w/2+(b[1]-.42)*scale,h/2-(b[2]*cos+b[3]*tan)*scale];
+  const [sx,sy]=pos([0,0,0,0,0]);
+  for(let i=0;i<79;i++) circle(ctx,((i*71.39+28)%343)/343*w,((i*79.61+5)%307)/307*h,.45+i%3*.19,'#8ebfff44');
+  for(let n=1;n<=4;n++){
+    ctx.beginPath();ctx.arc(sx,sy,scale*.35*n,0,Math.PI*2);ctx.strokeStyle='#8fc4e513';ctx.lineWidth=1;ctx.stroke();
+  }
+  const state=tracks[current][line], merged=state.length===2;
+  function trail(id,start,end,ink,dashed){
+    ctx.beginPath();
+    for(let i=start;i<=end;i++){
+      const body=tracks[i][line].find(q=>q[0]===id);
+      if(!body)break;
+      const [x,y]=pos(body);
+      if(i===start)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.setLineDash(dashed?[4,4]:[]);
+    ctx.lineWidth=1.8;ctx.strokeStyle=ink;ctx.stroke();ctx.setLineDash([]);
+  }
+  for(let id=2;id<=3;id++)trail(id,0,merged?hit-1:current,colors[id]+(merged?'b5':'ef'),merged);
+  if(merged){
+    trail(2,hit,current,colors[4],false);
+    const [mx,my]=pos(cm);
+    ctx.beginPath();ctx.arc(mx,my,6,0,Math.PI*2);ctx.strokeStyle='#ffcb78';ctx.lineWidth=1.5;ctx.stroke();
+    circle(ctx,mx,my,2,'#ffcb78');
+  }
+  for(const b of state){
+    const [x,y]=pos(b), r=b[4]*scale, sun=b[0]===1;
+    const color=colors[merged&&b[0]===2?4:b[0]];
+    const rad=r*(sun?3.2:1.45);
+    const halo=ctx.createRadialGradient(x,y,r*.8,x,y,rad);
+    halo.addColorStop(0,color+(sun?'88':'3a'));halo.addColorStop(1,color+'00');circle(ctx,x,y,rad,halo);
+    const glow=ctx.createRadialGradient(x-r*.39,y-r*.48,0,x,y,r);
+    glow.addColorStop(0,'#fffbef');glow.addColorStop(.42,color);glow.addColorStop(1,sun?'#ff9d56':'#173a54');
+    circle(ctx,x,y,r,glow);
+  }
+  const sb=.2*scale;
+  ctx.fillStyle='#9db2c7';ctx.fillRect(18,h-17,sb,1.2);ctx.fillRect(18,h-20,1,7);ctx.fillRect(18+sb,h-20,1,7);
+  ctx.font='11px Consolas, monospace';ctx.fillText('0.2 L',18,h-24);
+}
+function showMoment(index){
+  current=Math.min(tracks.length-1, Math.max(0,index));seek.value=current;
+  const s=tracks[current][0];
+  clock.textContent='第 '+s+' 步　'+(s/1024).toFixed(6)+' T';
+  el('leftState').textContent=s>=647?'2 颗 · 已合并':'3 颗 · 相遇前';
+  el('rightState').textContent=s<287?'3 颗 · 共用初态':s<647?'3 颗 · 已调速':'3 颗 · 未合并';
+  el('story').textContent=s<287?'两条轨道重合':s===287?'此步只改 vX':s===646?'下一步接触':s>=647?'两条路线留下不同结果':'速度不同，轨道逐渐分开';
+  seek.setAttribute('aria-valuetext',clock.textContent);
+  for(const button of document.querySelectorAll('[data-step]'))button.setAttribute('aria-pressed',+button.dataset.step===s);
+  if(!running)play.textContent=current===tracks.length-1?'重新播放':'播放';
+  renderPath(el('original'),1);renderPath(el('diverted'),2);
+}
+function stop(){running=false;play.textContent='播放';}
+function tick(stamp){
+  if(!running)return;
+  const target=Math.min(1280,(stamp-epoch)*.16);
+  let n=current;
+  while(n<tracks.length-1&&tracks[n+1][0]<=target)n++;
+  if(n===tracks.length-1)stop();
+  showMoment(n);if(running)requestAnimationFrame(tick);
+}
+play.onclick=()=>{
+  if(running){stop();return;}
+  if(current===tracks.length-1)showMoment(0);
+  running=true;epoch=performance.now()-tracks[current][0]/.16;
+  play.textContent='暂停';requestAnimationFrame(tick);
+};
+seek.max=tracks.length-1;seek.oninput=()=>{stop();showMoment(+seek.value)};
+for(const button of document.querySelectorAll('[data-step]')){
+  button.onclick=()=>{stop();showMoment(tracks.findIndex(row=>row[0]===+button.dataset.step))};
+}
+function showShot(i,scroll=true){
+  galleryIndex=(i+shots.length)%shots.length;
+  const shot=shots[galleryIndex],pic=el('photo');
+  pic.src='data:image/png;base64,'+shot.data;pic.alt=shot.name+'，点击放大';
+  el('caption').textContent=shot.detail;
+  [...choices.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===galleryIndex));
+  const selected=choices.children[galleryIndex];
+  if(scroll){
+    const box=choices.getBoundingClientRect(),at=selected.getBoundingClientRect();
+    if(at.top<box.top||at.bottom>box.bottom)choices.scrollTop+=at.top-box.top-box.height*.4;
+    if(at.left<box.left||at.right>box.right)choices.scrollLeft+=at.left-box.left-box.width*.35;
+  }
+  if(el('zoom').open){el('large').src=pic.src;el('large').alt=shot.name;el('largeTitle').textContent=shot.name;}
+}
+shots.forEach((shot,i)=>{
+  const button=document.createElement('button'),n=document.createElement('span');
+  n.textContent=String(i+1).padStart(2,'0');
+  button.append(n,document.createTextNode(shot.name));button.onclick=()=>showShot(i);choices.appendChild(button);
+});
+el('prev').onclick=()=>showShot(galleryIndex-1);el('next').onclick=()=>showShot(galleryIndex+1);
+el('photo').onclick=()=>{stop();el('zoom').showModal();showShot(galleryIndex,false)};
+el('photo').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el('photo').click()}};
+el('large').onclick=el('close').onclick=()=>el('zoom').close();
+el('zoom').onkeydown=e=>{if(e.key==='ArrowRight')showShot(galleryIndex+1);if(e.key==='ArrowLeft')showShot(galleryIndex-1)};
+
+const guide=$handbook, topic=el('topic'), query=el('query'), entries=el('terms');
+for(const [i,name] of guide.topics.entries())topic.add(new Option(name,i));
+const anywhere=new Option('全部分类','');
+anywhere.disabled=true;
+let lastTopic=topic.value;
+function showTerm(button,term){
+  for(const row of entries.children)row.setAttribute('aria-pressed',row===button);
+  const [category,name,unit,meaning,example]=term;
+  el('termTopic').textContent=guide.topics[category];el('termName').textContent=name;
+  el('termUnit').textContent=unit;el('meaning').textContent=meaning;el('tryIt').textContent=example;
+}
+function listTerms(){
+  const normalize=v=>v.replaceAll('₀','0'), token=normalize(query.value.trim()), lower=token.toLowerCase();
+  if(token){
+    if(!anywhere.parentNode)topic.prepend(anywhere);
+    topic.value='';
+  }else if(anywhere.parentNode){
+    anywhere.remove();topic.value=lastTopic;
+  }
+  const score=t=>normalize(t[1]).includes(token)?2:normalize(t[1]).toLowerCase().includes(lower)?1:0;
+  const filtered=guide.terms.filter(t=>token?normalize(t.slice(1).join(' ')).toLowerCase().includes(lower):t[0]===+topic.value);
+  if(token)filtered.sort((a,b)=>score(b)-score(a));
+  el('termInfo').hidden=filtered.length===0;el('none').hidden=filtered.length>0;
+  el('hits').textContent=filtered.length+' 条';entries.replaceChildren();
+  for(const item of filtered){
+    const b=document.createElement('button');b.textContent=item[1];b.onclick=()=>showTerm(b,item);
+    entries.append(b);
+  }
+  if(filtered.length)showTerm(entries.firstChild,filtered[0]);
+  entries.scrollLeft=entries.scrollTop=0;
+}
+topic.onchange=()=>{lastTopic=topic.value;query.value='';listTerms()};query.oninput=listTerms;listTerms();
+
+const frames=el('frames'), board=el('trace');
+const elapsed=traces.map(values=>{let ms=0;return values.map(v=>(ms+=v)/1000)});
+const slowFrames=traces.map(values=>values.flatMap((v,i)=>v>16.7?[i]:[]));
+function showFrame(at){
+  const values=traces[round], [ctx,w,h]=contextFor(board), x0=42, dw=w-x0-10;
+  at=Math.max(0,Math.min(values.length-1,at));
+  frames.value=at;
+  const peak=Math.max(20,Math.ceil(Math.max(...values)/5)*5);
+  const x=i=>x0+i/(values.length-1)*dw, y=ms=>h-12-(h-24)*ms/peak;
+  ctx.font='12px Consolas,monospace';ctx.lineWidth=1;
+  const ticks=[16.7,peak];
+  for(const t of [0,8.33])if(ticks.every(label=>Math.abs(y(label)-y(t))>=15))ticks.push(t);
+  for(const t of ticks){
+    ctx.setLineDash(t===16.7?[5,4]:[]);
+    ctx.strokeStyle=t===16.7?'#feb978':'#283b52';ctx.fillStyle=t===16.7?'#ffc98f':'#9cb0c8';
+    ctx.beginPath();ctx.moveTo(x0,y(t));ctx.lineTo(w-10,y(t));ctx.stroke();
+    ctx.fillText(String(t),0,y(t)+4);
+  }
+  ctx.setLineDash([]);ctx.strokeStyle='#7abfd4';ctx.lineWidth=1.2;ctx.beginPath();
+  values.forEach((v,i)=>{if(i===0)ctx.moveTo(x(i),y(v));else ctx.lineTo(x(i),y(v))});ctx.stroke();
+  values.forEach((v,i)=>{if(v>16.7)circle(ctx,x(i),y(v),2.3,'#ffac81')});
+  ctx.strokeStyle='#77e3d999';ctx.beginPath();ctx.moveTo(x(at),0);ctx.lineTo(x(at),h);ctx.stroke();
+  circle(ctx,x(at),y(values[at]),4.5,'#82efda');
+  const message='第 '+(at+1)+' / '+values.length+' 帧　'+elapsed[round][at].toFixed(3)+' s　'+values[at].toFixed(3)+' ms';
+  el('frameValue').textContent=message;frames.setAttribute('aria-valuetext',message);
+}
+function selectRound(i){
+  round=i;frames.max=traces[i].length-1;
+  [...el('runs').children].forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
+  const count=slowFrames[i].length;
+  el('slowCount').textContent='本轮有 '+count+' 帧超过 16.7 ms';
+  el('slowPrev').disabled=el('slowNext').disabled=count===0;
+  showFrame(traces[i].indexOf(Math.max(...traces[i])));
+}
+el('slowPrev').onclick=()=>showFrame(slowFrames[round].findLast(n=>n<+frames.value)??slowFrames[round].at(-1));
+el('slowNext').onclick=()=>showFrame(slowFrames[round].find(n=>n>+frames.value)??slowFrames[round][0]);
+[...el('runs').children].forEach((b,i)=>b.onclick=()=>selectRound(i));
+el('cluster')?.addEventListener('click',e=>{
+  selectRound(+e.currentTarget.dataset.index);
+  showFrame(+e.currentTarget.dataset.frame);
+  frames.focus({preventScroll:true});
+});
+frames.oninput=()=>showFrame(+frames.value);
+board.onpointermove=e=>showFrame(Math.round((e.clientX-board.getBoundingClientRect().left-42)/(board.clientWidth-52)*frames.max));
+window.addEventListener('resize',()=>{showMoment(current);showFrame(+frames.value)});
+showMoment(tracks.length-1);showShot(0,false);selectRound($selected);
+</script>
+</body></html>

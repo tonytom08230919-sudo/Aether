@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Godot.SourceGenerators": {
+        "type": "Direct",
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "+b5cUpjvvIOPwdH3cldodYc93eYjZrJkbR6A0DcScjBC+HciW4t5g0QoYycBmCaMf6SP4wLvJ329j15jIqQiVw=="
+      },
+      "GodotSharp": {
+        "type": "Direct",
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "irm8a7zeULkHZFLdTrXnjR0JPuBqBrNTO+qvxJX/EHBMs+ITVI00DOKgI4g7U/hhj5bx7Amp1ADVaE/WK6RCLA=="
+      },
+      "GodotSharpEditor": {
+        "type": "Direct",
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "DoEi1Roje9atDDLTe5zGw9xTq0q81MR8I987wBE3dV1VioYJG4R4q33hhCM3ycA4oCruIoHvxiqnVTpr19xzow==",
+        "dependencies": {
+          "GodotSharp": "4.8.0"
+        }
+      },
+      "aether.physics": {
+        "type": "Project"
+      }
+    }
+  }
+}

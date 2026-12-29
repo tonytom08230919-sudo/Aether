@@ -1,0 +1,129 @@
+AETHER   /   0.6.0   /   独立复核
+
+完整解压数值复核包（GitHub 版为 Aether-v060-Verification.zip），进入 Review。以下命令从这里执行。
+复核包包含工程、原始计算数据、逐帧记录和复核程序。截图在单独的离线验收报告里。
+推荐 Python 3.12。桌面应用本身无需安装 Python。只在可信目录里运行脚本。
+
+一　一次完成基本核对
+
+    python -I -B -X utf8 Verify.py --report checked.json
+
+    这会按 manifest.json 中的 SHA-256 检查每个随包文件，再核对版本、交付摘要和原始窗口结果。
+    随后独立重算时间回溯、碰撞、挑战、工程传递、五组区间、课堂导出、逐对积分能量及每帧统计。
+    临时文件写入新目录，结束后自动清理。若 checked.json 已存在，请换一个新文件名或省略 --report。
+    使用 PowerShell 时可用 Get-FileHash 核对原始 ZIP 的 SHA-256，预期摘要见发行页的 SHA256SUMS.txt 或 ZIP 旁的 .sha256 文件。
+
+    扩展复算请提前在独立 Python 环境中安装 requirements.txt 指定版本的 NumPy 和 SciPy。
+    其他两个依赖用于开发期间的媒体和资源检查，这里的扩展计算用不到。以下命令包括全部基本核对。
+
+    python -B -X utf8 Verify.py --science --report checked-science.json
+
+    扩展计算会重算 84 组课堂实验、连续碰撞、百周期算法收敛、星团、开角及半步长对照。
+    脚本将 OpenBLAS 与 OpenMP 的工作线程数设为 1。普通核对只使用 Python 标准库。
+    所有命令均在本机执行。下面各节给出只看某一部分的办法。
+
+二　直接验证时间回溯和观测
+
+    python -I -B -X utf8 playback_audit.py examples cursor.aether --report replayed.json --chart chart.json
+
+    examples 中的「时间轴 · 合并前回放」停在第 400 步，cursor.aether 在窗口内拖动后另存。
+    两个指针位于不同的步，完整记录相同，均只有一条时间线。原记录终点为第 1,280 步。
+    第 646 步仍有三颗天体，第 647 步只剩两颗。接触发生在这两步之间，显示按完整步切换。
+    脚本从初态重算，核对合并时刻、碰撞产物、观测和末态，并试验 10 类错误输入。
+    chart.json 可与 results/ui/playback/chart.json 对照。验收报告中的可拖动图取自这组独立复算数据。
+    「天体观测 · 任意配对」跟踪 #4 相对 #3 的运动。脚本另算 192 条相对位置和速度，方向指向目标。
+    在 Aether 0.6.0 可直接拖入 .aether 文件。按 End 回到最新，按 R 回到最早保留步，按 L 见事件和分支。
+    results/ui/playback/ruler.json 记录 3,200 步、已保留 16 条分支时的 36 次定位耗时，单位毫秒。
+    results/native/playback/ruler.json 使用系统实际分配的窗口再做一轮。两轮耗时都包括应用帧调度，
+    只适用于此次双天体与相应窗口设置。
+
+    python -I -B -X utf8 collision_audit.py example.aether --negative
+    python -I -B -X utf8 collision_audit.py history.aether --negative
+
+    这两份是有意分叉的碰撞实验，可用来和上面的单时间线对照。分别来自内置示例和发行程序另存。
+    两条路线从第 287 步的一次速度调整开始分开，一条发生合并，另一条避开接触。
+
+三　检查挑战和工程传递
+
+    python -I -B -X utf8 solution_audit.py solution.aether --question problem.aether --negative
+    python -I -B -X utf8 solution_audit.py shared.aether --question question.aether --negative
+    python -I -B -X utf8 return_audit.py
+    python -I -B -X utf8 transfer_audit.py
+
+    前两组分别是内置的两次尝试和界面保存的三次尝试，附各自的空题。首次达标步为 2,217。
+    return.aether 来自另一个进程打开 shared.aether 后的操作。核对先前尝试、续算 72 步、
+    两次重演和重新出题。新题从命中时刻开始，目标半径为 0.02 L，尚未作答。
+    results/transfer 中另有窄环空题和从原始起点出发的解答，首次达标步为 2,233。
+    三个进程使用不同运行设置，物理设备相同。跨电脑验收方法在第七节。
+
+四　从初态复算五组区间和课堂导出
+
+    python -I -B -X utf8 replay.py pair-interval
+    python -I -B -X utf8 replay.py interval
+    python -I -B -X utf8 replay.py mixed-interval
+    python -I -B -X utf8 replay.py law-interval
+    python -I -B -X utf8 replay.py app-interval
+    python -I -B -X utf8 test_replay.py interval --mixed mixed-interval
+    python -I -B -X utf8 classroom_csv.py --catalog results/core/lab-catalog.json
+    python -I -B -X utf8 brush_audit.py
+
+    pair-interval 有两段、735 条观测、两次半步长终点核对。先检查参照和目标编号，再比较方向与量值。
+    interval 有三段，mixed-interval 含外场、阻力、公式与单体加速度。law-interval 比较四组。
+    app-interval 从发行程序界面导出。各个目录的 replay.json、初态和所有 CSV 必须配套保留。
+    test_replay 只改动临时副本，检查 25 类异常数据。脚本会按对应案例的容差判断差异。
+    classroom_csv 对照两种窗口的课堂读数和手绘力表。brush_audit 另用 1280 × 720 的解压复测做第三组核对。
+    这三份手绘工程位于 results 下的 lawlesson、lawlesson-small 和 brush-720，均可直接重开。
+
+五　区分计算耗时、积分误差与窗口帧间隔
+
+    python -I -B -X utf8 direct_audit.py direct
+    python -B -X utf8 scale_audit.py scale scale-recomputed.json
+    python -B -X utf8 horizon_audit.py horizon scale --report horizon-recomputed.json
+    python -B -X utf8 angle_audit.py openings horizon --report openings-recomputed.json
+
+    后三项需要 NumPy 和 SciPy。direct 在五种处理器配置下各检查 452,032 个天体步。
+    state-*.bin 按小端 float64 保存 n 个质量，再按天体顺序存 x y z vx vy vz。
+    能量读数误差比较同一末态的独立求和结果，积分漂移比较初末状态的能量，两者含义不同。
+    scale 包含八份星团对照和一份双引力源粒子实验。逐对核查每颗天体的力，另抽样复算被动粒子。
+    horizon 的 track-*.bin 为七个共同物理时刻、三种求解器、所有天体的完整位置和速度。
+    openings 的 angle-*.bin 每份只含一种设置。后缀 0 是逐对，其他数字是开角乘以 100。
+    六种开角和逐对控制各跑三轮，计时只包含物理步，不含窗口绘制。
+    树与逐对的差体现开角近似，逐对与半步长逐对的差体现步长影响。遇到近距离交会应结合最大偏差看。
+    results/core 下的 lab-reference、encounter-reference、convergence 对应扩展复算中的三类独立高阶参考。
+    教学案例的误差范围仅限本次初态和观测时段，不保证任意自定义定律或更长时间也达到同一精度。
+
+六　核对窗口性能
+
+    python -I -B -X utf8 frame_audit.py --report frame-check.json
+    python -I -B -X utf8 scale_frames.py results/stress-1 results/artperf-1 --report run-1.json
+    python -I -B -X utf8 scale_frames.py results/stress-2 results/artperf-2 --report run-2.json
+    python -I -B -X utf8 scale_frames.py results/stress-3 results/artperf-3 --report run-3.json
+
+    perf 记录三轮各 60 秒的四组同步对照，profile 记录长历史下的分屏、相图和位置差。
+    每轮规模测试有 13 档模拟和 6 幅动态作品。timings.json 保存每帧间隔，-steps.json 保存每帧完成的步数。
+    全部间隔换算为整数时钟计数后求和，必须与结束和开始计数之差相同。逐帧步数之和也要与总步数相符。
+    实际 T/s 为累计步数乘固定步长后除以实测秒数。P95 是第 95 百分位，最长间隔和超时帧另列。
+    passed 表示原始记录核对成功。meetsTarget 同时要求 P95 ≤ 16.7 ms 和推进倍率的相对偏差 ≤ 1%。
+    两个字段应分别阅读。窗口回调间隔不能代表显示器的扫描输出、输入延迟或其他设备的性能。
+    results/delivery/metrics.json 汇总各项测量。results/ui 为发行版窗口记录，results/unpacked 为压缩包复测。
+    fixedCanvas 为 true 时，先检查原包实际窗口，再在独立副本按指定画幅复查。两份结果分别保留，只计一次。
+
+七　在另一台 Windows x64 电脑上实测
+
+    在较短的本地路径解压复核包，保留原始 Aether-v060-Windows-x64.zip，让它与 Review 目录并排。
+    使用 PowerShell 进入 Review，运行下列一条命令。程序会核对 ZIP 和测试文件，用独立目录完整解压并运行。
+
+    .\SecondDevice.ps1
+    .\SecondDevice.ps1 -IncludeFrames
+
+    第一条检查存档续算、时间轴、回放重开、观测、自动暂停、挑战修改和星团测速。
+    第二条另测一轮 2560 × 1440 的 19 个场景，耗时约十分钟。请保持桌面设置稳定。
+    两条命令都会新建 device-日期-时间 目录，内有程序副本、日志、窗口记录、device.json 和 return.aether。
+    ZIP 放在其他位置时可加 -WindowsZip 并指定文件。也可以给 -OutputDirectory 指定尚未使用的目录。
+
+    .\SecondDevice.ps1 -IncludeFrames -OutputDirectory .\Run2
+    python -I -B -X utf8 return_audit.py Run2/return.aether --report Run2/edited.json
+    python -I -B -X utf8 scale_frames.py Run2/stress Run2/artperf --report Run2/frames.json
+
+    未使用 -IncludeFrames 时可略过最后一条。若桌面大小、显示缩放或远程会话在测量期间变化，请完整重测。
+    Mac 包的结构记录在 results/macOS。Apple Silicon 与第二台 Windows 的实际性能均需在对应设备上测量。

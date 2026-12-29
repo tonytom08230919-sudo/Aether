@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Aether 0.2.0 · 第二阶段验收</title>
+<style>
+:root{color-scheme:dark;--fg:#eff5ff;--line:#29384b;--muted:#a7b8cd;--mint:#72e4d3;--gold:#ffd08b;--blue:#8ad5ff}
+*{box-sizing:border-box}
+body{margin:0;background:#08101d;color:var(--fg);font:16px/1.75 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+header{background:radial-gradient(ellipse at 77% 0%,#132c49,transparent 65%);border-bottom:1px solid var(--line)}
+.wrap{max-width:1200px;margin:auto;padding:0 40px}
+nav,.bar,.row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav{padding:24px 0 38px;justify-content:space-between;color:var(--muted);font-size:14px}
+.brand{font:700 19px system-ui;letter-spacing:6px;color:var(--fg);display:flex;gap:11px;align-items:center}
+a{color:var(--muted);text-decoration:none}
+a:hover{color:var(--mint)}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(30px,4vw,49px);line-height:1.28;letter-spacing:1px}
+h2{font-size:25px;line-height:1.4}
+h3{font-size:18px;margin:24px 0 10px}
+p{color:var(--muted);margin:10px 0}
+p,figcaption{max-width:940px}
+.small,figcaption{font-size:14px;color:var(--muted)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;padding:24px 0 33px}
+.nums div{border-left:2px solid #355571;padding-left:19px;font-size:14px;color:var(--muted)}
+.nums b{font:600 32px/1.25 "Cascadia Mono",Consolas,monospace;display:block;color:var(--mint);margin-bottom:5px}
+section{padding:40px 0;border-bottom:1px solid var(--line);scroll-margin-top:10px}
+section:last-child{border:none}
+.tag{font:500 16px "Cascadia Mono",Consolas,monospace;letter-spacing:1px;color:var(--mint);margin-right:15px;vertical-align:3px}
+.bar{margin:20px 0 15px;gap:8px}
+button{font:inherit;font-size:14px;padding:7px 15px;border-radius:8px;color:#c2d4eb;border:1px solid var(--line);background:#111e2f;cursor:pointer}
+button:hover{border-color:#526d8b}
+button[aria-pressed=true]{color:var(--mint);border-color:#407f81;background:#123338}
+figure img{display:block;width:100%;border-radius:12px;border:1px solid var(--line)}
+figcaption{margin-top:10px}
+code{font-family:"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere;color:var(--blue)}
+.grid{overflow-x:auto;margin:21px 0 12px;border-radius:12px;background:#0e1a2b;border:1px solid var(--line)}
+table{border-spacing:0;width:100%;text-align:right;white-space:nowrap;font:15px/1.5 "Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+th,td{padding:13px 16px;font-weight:400}
+th:first-child{text-align:left}
+th{font:14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--muted)}
+thead th{background:#132237}
+tbody tr:not(:last-child)>*{border-bottom:1px solid var(--line)}
+tbody tr:hover td{background:#12263d}
+.pass{color:var(--mint)}
+.warn{color:var(--gold)}
+header .pass,header .warn{white-space:nowrap}
+@media(max-width:510px){header .warn{display:block}header .slash{display:none}}
+#trace{display:block;width:100%;height:230px;border:1px solid var(--line);border-radius:12px;background:#0c1726;touch-action:pan-y}
+#readout{margin-top:6px;color:var(--blue);font-variant-numeric:tabular-nums}
+details{margin-top:24px;color:var(--muted)}
+summary{cursor:pointer;color:var(--gold)}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--muted);font-size:13px}
+@media(max-width:780px){.wrap{padding:0 18px}.nums{grid-template-columns:1fr 1fr;gap:22px 8px}.nums b{font-size:25px}.nums div{font-size:12px;padding-left:12px}nav{padding-bottom:28px}.row{gap:12px}section{padding:26px 0}h2{font-size:21px}body{font-size:15px}button{padding:6px 10px}.bar{gap:6px}td,th{padding:12px}}
+</style>
+<header><div class="wrap">
+<nav><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 32L18 4 31 31" fill="none" stroke="#eff5ff" stroke-width="2.4"/><path d="M4 32C-3 28 13 13 29 13Q35 13 34 18" fill="none" stroke="#72e4d3" stroke-width="2.8"/><circle cx="29" cy="7" r="2.8" fill="#72e4d3"/></svg>AETHER</div>
+<div class="row"><a href="#views">界面</a><a href="#numbers">数值复核</a><a href="#performance">性能</a><a href="#port">同档续算</a></div></nav>
+<h1>第二阶段验收记录</h1>
+<p>0.2.0　<span class="pass">Windows x64 已验证</span><span class="slash">　/　</span><span class="warn">Apple Silicon 实机待测</span></p>
+<div class="nums">
+<div><b>$checks</b>核心测试通过</div><div><b>$interactions</b>界面检查通过次数</div>
+<div><b>$rows</b>独立重算观测行数</div><div><b>$worst ms</b>三轮最高 P95 帧间隔</div>
+</div>
+</div></header>
+<main class="wrap">
+<section id="views"><h2><span class="tag">01</span>从轨道到观测数据</h2>
+<div id="choices" class="bar">$header</div>
+<div id="photos">$photos</div>
+<p class="small">画面取自 Windows 发行版。界面检查使用程序内的指针与按键输入，覆盖 9 次测试运行，含最小窗口的重复检查。</p>
+</section>
+<section id="numbers"><h2><span class="tag">02</span>实验能否独立重算</h2>
+<p>三份完整导出覆盖历史编辑、界面操作与演示中的实验。独立 Python 程序从各段初态积分，核对 CSV 数据、近心事件和半步长结果。</p>
+<div class="grid"><table><thead><tr><th>样本</th><th>分段</th><th>观测行</th><th>近心事件</th><th>半步核对</th><th>位置分量最大偏差 / L</th></tr></thead><tbody>$detail</tbody></table></div>
+<p class="small">解压复核数据包，运行 <code>python -I -B replay.py double</code>。将最后一个参数换为 <code>triple</code> 或 <code>demo</code> 可复核其他实验。脚本已拒绝 $failures 种异常样本，包括缺行、改值和错误表头。这里检验相同步长下的可复现性。</p>
+<h3>标准二体实验的百周期进动角</h3>
+<p>以初始近心点为第 0 次，按各组第 100 次近心点比较。引擎采用固定步长 h = 1/1024 T。独立参考解用 SciPy DOP853 积分径向方程。本实验的角度容差为 $threshold°。</p>
+<div class="grid"><table><thead><tr><th>幂律指数 p</th><th>Aether</th><th>独立参考</th><th>绝对偏差</th></tr></thead><tbody>$angles</tbody></table></div>
+<p class="small">全部四组均符合误差和收敛要求。该结论限于给定的二体初态、定律与步长。</p>
+</section>
+<section id="performance"><h2><span class="tag">03</span>帧间隔与实际推进速度</h2>
+<p>$hardware　·　$monitor</p>
+<p>四个二体宇宙同步运行。渲染纹理为 2560 × 1440，高画质，关闭垂直同步，限 120 帧。预热后每轮测 60 秒，目标 P95 ≤ 16.7 ms，另核对实际速度与 1.5 T/s 的偏差是否在 1% 内。</p>
+<div class="grid"><table><thead><tr><th>实测</th><th>帧数</th><th>中位 ms</th><th>P95 ms</th><th>P99 ms</th><th>最大 ms</th><th>超过 16.7 ms</th><th>实际 T/s</th><th>峰值 MiB</th></tr></thead><tbody>$stats</tbody></table></div>
+<div id="rounds" class="bar">$rounds</div>
+<canvas id="trace" tabindex="0" aria-label="主循环帧间隔。移动鼠标或使用左右键选取相邻帧。"></canvas>
+<div class="small" id="readout" aria-live="polite"></div>
+<p class="small">横轴为本轮经过时间，纵轴为主循环帧间隔。虚线标出 16.7 ms。移动指针或使用左右键可看单帧数据。测量在独立窗口执行，不含录制开销，也不代表显示器实际呈现的帧间隔。</p>
+<details $prior_hidden><summary>查阅此前的测量记录</summary>
+<p>首次测量与后续轮次的桌面尺寸、缩放不同。首次测量包含明显停顿，推进速度未达到参考范围，原因尚未确定。下表与复核包保留这些原始结果。</p>
+<div class="grid"><table><thead><tr><th>实测</th><th>帧数</th><th>中位 ms</th><th>P95 ms</th><th>P99 ms</th><th>最大 ms</th><th>超过 16.7 ms</th><th>实际 T/s</th><th>峰值 MiB</th></tr></thead><tbody>$prior</tbody></table></div>
+</details>
+<h3>分屏与分析视图</h3>
+<p>先推进 185,000 步，依次切换三种视图。测量期间模拟继续推进，三维相图同时旋转。</p>
+<div class="grid"><table><thead><tr><th>视图</th><th>时长 s</th><th>中位 ms</th><th>P95 ms</th><th>P99 ms</th><th>最大 ms</th><th>实际 T/s</th></tr></thead><tbody>$extras</tbody></table></div>
+</section>
+<section id="port"><h2><span class="tag">04</span>同一份存档的续算</h2>
+<p><strong class="pass">Windows 已通过 20 个检查点。</strong>四组倾斜轨道在第 3491 步保存，分别读取并续算 0、1、256、7000、24000 步，逐组核对连续运行的参考数据。检查覆盖绝对与相对位置和速度、近心角、时钟、采样与事件数。</p>
+<p><strong class="warn">Apple Silicon 等待实机验收。</strong>包内存档和物理核心的文件摘要均与 Windows 一致，$binaries 个原生二进制文件和 $resources 项资源通过静态检查。临时签名，未公证。导出器在完成后退出时报告热重载计时器错误。目标 Mac 仍须检查签名、启动、同档续算和性能，详见 macOS.md。</p>
+<p class="small">continuation.aether · SHA-256<br><code>$sha</code></p>
+</section>
+</main>
+<footer class="wrap">AETHER　/　0.2.0　　离线报告　·　数据来自本次 Windows 发行版与独立复核程序。</footer>
+<script>
+const all=$frameData, canvas=document.getElementById('trace'), out=document.getElementById('readout');
+const ctx=canvas.getContext('2d');
+let trace=[],tx=[],iFrame=0,maxY=0,span=1;
+function select(parent, onChange){
+  const buttons=Array.from(document.querySelectorAll('#'+parent+' button'));
+  buttons.forEach((btn,i)=>btn.onclick=()=>{
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));
+    onChange(i);
+  });
+}
+select('choices',i=>document.querySelectorAll('figure').forEach((f,j)=>f.hidden=i!==j));
+select('rounds',reset);
+function reset(i){
+  trace=all[i];tx=[];span=0;
+  for(const t of trace){span+=t;tx.push(span);}
+  maxY=Math.max(20,Math.ceil(Math.max(...trace)/10)*10);
+  iFrame=trace.indexOf(Math.max(...trace));render();
+}
+function render(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,d=window.devicePixelRatio||1,L=40,R=w-16,T=20,B=h-30;
+  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
+    canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+  }
+  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+  const X=t=>L+t*(R-L)/span, Y=y=>B-y*(B-T)/maxY;
+  ctx.font='12px monospace';ctx.textAlign='right';ctx.fillStyle='#a7b8cd';ctx.lineWidth=1;
+  for(let j=0;j<=4;j++){
+    const y=j*maxY/4;
+    ctx.fillText(y,L-8,Y(y)+4);ctx.strokeStyle='#243348';ctx.beginPath();ctx.moveTo(L,Y(y));ctx.lineTo(R,Y(y));ctx.stroke();
+  }
+  ctx.textAlign='center';
+  for(let j=0;j<=4;j++)ctx.fillText((j*15)+'s',X(j*span/4),B+20);
+  ctx.beginPath();ctx.strokeStyle='#ffd08b';ctx.setLineDash([4,5]);
+  ctx.moveTo(L,Y(16.7));ctx.lineTo(R,Y(16.7));ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.strokeStyle='#7fcfed';
+  trace.forEach((t,i)=>ctx.lineTo(X(tx[i]),Y(t)));ctx.stroke();
+  const x=X(tx[iFrame]),y=Y(trace[iFrame]);
+  ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,B);ctx.strokeStyle='#75e6d2';ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,4.5,0,2*Math.PI);ctx.fillStyle='#75e6d2';ctx.fill();
+  out.textContent='第 '+(iFrame+1)+' 帧　·　'+(tx[iFrame]/1000).toFixed(3)+' 秒　·　'+trace[iFrame].toFixed(3)+' ms';
+}
+function locate(e){
+  const t=(e.clientX-canvas.getBoundingClientRect().left-40)/(canvas.clientWidth-56)*span;
+  let a=0,b=trace.length-1;
+  while(a<b){const m=(a+b)>>1;if(tx[m]<t)a=m+1;else b=m;}
+  iFrame=a>0&&t-tx[a-1]<tx[a]-t?a-1:a;render();
+}
+canvas.onpointerdown=canvas.onpointermove=locate;
+canvas.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();iFrame=Math.max(0,Math.min(trace.length-1,iFrame+(e.key==='ArrowRight'?1:-1)));render();
+};
+window.addEventListener('resize',render);reset(0);
+</script>
+</html>
